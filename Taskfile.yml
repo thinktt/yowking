@@ -14,13 +14,15 @@ tasks:
       - task --list --sort none
 
   import:cm:
-    desc: Step 1 - Import Chessmaster assets from CM_DIR into assets/cm
+    desc: Step 1 - Import Chessmaster assets from CM_DIR into assets/
     cmds:
       - echo "CM_DIR=${CM_DIR}"
       - test -n "${CM_DIR}"
       - mkdir -p assets/cm/books
       - mkdir -p assets/cm/personalities
       - cp "${CM_DIR}/TheKing350.exe" assets/cm/TheKing350.exe
+      - cp "${CM_DIR}/Data/TData/faces.idx" assets/faces.idx
+      - cp "${CM_DIR}/Data/TData/faces.dat" assets/faces.dat
       - cp -r "${CM_DIR}/Data/Opening Books/"* assets/cm/books/
       - cp -r "${CM_DIR}/Data/Personalities/"* assets/cm/personalities/
       - cd assets/cm/personalities && rm -f *#*
@@ -35,6 +37,11 @@ tasks:
         echo "correct hash: d3ef7f9453b372e094bac18ce262b442";
         echo "actual hash : $hash"'
     
+  build:faces:
+    desc: Extract imported Chessmaster portraits into dist/faces
+    cmds:
+      - node build/buildFaces.js
+
   build:dist:
     desc: Step 2 - Build full runtime dist/ (deps artifacts + calibrations + Go binaries)
     cmds:
@@ -112,9 +119,10 @@ tasks:
       - rm -f deploy/compose.yowking.yaml
 
   clean:cm:
-    desc: Remove imported Chessmaster assets (assets/cm)
+    desc: Remove imported Chessmaster assets
     cmds:
       - rm -rf assets/cm
+      - rm -f assets/faces.idx assets/faces.dat
 
   clean:images:
     desc: Remove local build helper image/container

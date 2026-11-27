@@ -14,6 +14,9 @@ echo "personalities.json hash check, valid and actual:"
 echo "17e79cab47a4938f1428e2185002a20c"
 md5sum dist/personalities.json
 
+echo "=== Extracting BMP faces ==="
+node ./scripts/buildFaces.js
+
 echo "=== King Check ==="
 ./assets/tools/pks ./assets/cm/ ./dist/
 echo "king hash check, valid and actual:"

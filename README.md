@@ -27,6 +27,7 @@ The runtime `dist/` folder contains:
 - `dist/TheKing350.exe` (King engine)
 - `dist/books/*.bin` (Polyglot-style opening book artifacts)
 - `dist/personalities.json` (personality metadata/settings)
+- `dist/faces/` (extracted Chessmaster BMP portraits)
 - `dist/calibrations/clockTimes.json` (copied calibration timings)
 
 ## Prerequisites
@@ -84,7 +85,8 @@ task --list --sort none
 
 Most important tasks:
 
-- `import:cm` - import Chessmaster engine/books/personalities into `assets/cm`
+- `import:cm` - import the Chessmaster engine, books, and personalities into `assets/cm`, and copy `faces.idx` and `faces.dat` into `assets/`
+- `build:faces` - extract portraits into `dist/faces` after importing the archives
 - `build:dist` - builds dependency artifacts + worker binaries into `dist/`
 - `build:image` - builds `zen:5000/yowking:latest`
 - `deploy:dev` - starts one worker from `deploy/compose.dev.yaml`

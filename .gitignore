@@ -4,4 +4,6 @@ certs
 creds
 node_modules
 /assets/cm/*
+/assets/faces.idx
+/assets/faces.dat
 deploy/compose.yowking.yaml
