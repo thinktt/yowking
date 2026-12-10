@@ -5,3 +5,4 @@ creds
 node_modules
 /assets/cm/*
 deploy/compose.yowking.yaml
+/calibrations/king350/
