@@ -36,24 +36,45 @@ tasks:
         echo "actual hash : $hash"'
     
   import:kingwcr:
-    desc: Import the Work Clock King from KINGWCR_PATH into assets/cm
+    desc: Step 2 - Import the Work Clock King from KINGWCR_PATH into assets/cm
     cmds:
       - test -n "${KINGWCR_PATH}"
       - mkdir -p assets/cm
       - cp "${KINGWCR_PATH}" assets/cm/KingWCR.exe
 
   build:dist:
-    desc: Step 2 - Build dist/ with KingWCR and its Work Clock calibration
-    aliases: [build:dist:kingwcr]
+    desc: Step 3 - Build dist/ with KingWCR and its Work Clock calibration
     cmds:
       - task: build:dist:engine
         vars: { BUILD_SCRIPT: build-kingwcr.sh }
+
+  build:image:
+    desc: Step 4 - Build the main yowking container image
+    cmds:
+      - docker rm yowking || true
+      - docker image rm {{.MAIN_IMAGE_LOCAL}} || true
+      - docker build -t {{.MAIN_IMAGE_LOCAL}} .
+
+  deploy:
+    desc: Step 5 - Deploy one dev worker (only one for now)
+    cmds:
+      - task deploy:dev
 
   build:dist:king350:
     desc: Build dist/ with the legacy King350 patch and its dev calibration
     cmds:
       - task: build:dist:engine
         vars: { BUILD_SCRIPT: build-king350.sh }
+
+  calibrate:king350:
+    desc: Measure King350 clocks on pinned cores and save them under calibrations/king350/
+    cmds:
+      - sh build/king350-calibration/calibrate.sh "{{.MAIN_IMAGE_LOCAL}}"
+
+  deploy:king350:
+    desc: Deploy the King350 worker with this host's calibration
+    cmds:
+      - sh build/king350-calibration/deploy.sh "{{.MAIN_IMAGE_LOCAL}}"
 
   build:dist:engine:
     internal: true
@@ -66,18 +87,6 @@ tasks:
       - docker rm yowdeps-build
       - cp -r fixtures dist/fixtures
       - task gobuild
-
-  build:image:
-    desc: Step 3 - Build the main yowking container image
-    cmds:
-      - docker rm yowking || true
-      - docker image rm {{.MAIN_IMAGE_LOCAL}} || true
-      - docker build -t {{.MAIN_IMAGE_LOCAL}} .
-  
-  deploy:
-    desc: Step 4 - Deploy one dev worker (only one for now)
-    cmds:
-      - task deploy:dev
 
   dexi:
     desc: For dev workflow, rebuild go binaries, rebuild container, run interactively
